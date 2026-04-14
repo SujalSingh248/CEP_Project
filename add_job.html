@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Add New Job — Anandwan Print{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">➕ Add New Job</h1>
+    <a href="{{ url_for('jobs') }}" class="btn-back">← Back to Jobs</a>
+</div>
+
+<div class="form-container">
+    <form action="{{ url_for('add_job') }}" method="POST" class="job-form">
+        <div class="form-section">
+            <h3 class="form-section-title">👤 Customer Details</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="customer_name">Customer Name *</label>
+                    <input type="text" id="customer_name" name="customer_name" placeholder="Enter customer name" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="product_type">Product Type *</label>
+                    <select id="product_type" name="product_type" required class="form-input">
+                        <option value="">Select product...</option>
+                        <option value="Poster">Poster</option>
+                        <option value="Banner">Banner</option>
+                        <option value="Business Card">Business Card</option>
+                        <option value="Brochure">Brochure</option>
+                        <option value="Flyer">Flyer</option>
+                        <option value="Pamphlet">Pamphlet</option>
+                        <option value="Calendar">Calendar</option>
+                        <option value="Invitation Card">Invitation Card</option>
+                        <option value="Label">Label</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="quantity">Quantity *</label>
+                    <input type="number" id="quantity" name="quantity" min="1" placeholder="e.g. 100" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="deadline">Deadline *</label>
+                    <input type="date" id="deadline" name="deadline" required class="form-input">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3 class="form-section-title">💰 Cost Details</h3>
+            <div class="form-row three-col">
+                <div class="form-group">
+                    <label for="paper_cost">Paper Cost (₹)</label>
+                    <input type="number" id="paper_cost" name="paper_cost" step="0.01" min="0" placeholder="0.00" class="form-input cost-input">
+                </div>
+                <div class="form-group">
+                    <label for="ink_cost">Ink Cost (₹)</label>
+                    <input type="number" id="ink_cost" name="ink_cost" step="0.01" min="0" placeholder="0.00" class="form-input cost-input">
+                </div>
+                <div class="form-group">
+                    <label for="labor_hours">Labor Hours</label>
+                    <input type="number" id="labor_hours" name="labor_hours" step="0.5" min="0" placeholder="0" class="form-input cost-input">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="labor_rate">Labor Rate (₹/hr)</label>
+                    <input type="number" id="labor_rate" name="labor_rate" step="1" min="0" value="50" class="form-input cost-input">
+                </div>
+                <div class="form-group">
+                    <label>Estimated Cost</label>
+                    <div class="cost-preview" id="costPreview">₹ 0.00</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3 class="form-section-title">📝 Notes</h3>
+            <div class="form-group">
+                <textarea id="notes" name="notes" rows="3" placeholder="Any special instructions..." class="form-input"></textarea>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-submit">✅ Add Job</button>
+            <a href="{{ url_for('jobs') }}" class="btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+function updateCost() {
+    const paper = parseFloat(document.getElementById('paper_cost').value) || 0;
+    const ink = parseFloat(document.getElementById('ink_cost').value) || 0;
+    const hours = parseFloat(document.getElementById('labor_hours').value) || 0;
+    const rate = parseFloat(document.getElementById('labor_rate').value) || 50;
+    const total = paper + ink + (hours * rate);
+    document.getElementById('costPreview').textContent = '₹ ' + total.toFixed(2);
+}
+document.querySelectorAll('.cost-input').forEach(el => el.addEventListener('input', updateCost));
+
+// Set min date to today
+document.getElementById('deadline').min = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}

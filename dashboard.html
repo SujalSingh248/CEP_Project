@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Anandwan Print{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">📊 Dashboard</h1>
+    <span class="page-date">{{ now if now else '' }}</span>
+</div>
+
+<!-- Summary Cards -->
+<div class="stats-grid">
+    <div class="stat-card stat-blue">
+        <div class="stat-icon">📦</div>
+        <div class="stat-value">{{ total_jobs }}</div>
+        <div class="stat-label">Total Jobs</div>
+    </div>
+    <div class="stat-card stat-orange">
+        <div class="stat-icon">🌅</div>
+        <div class="stat-value">{{ today_jobs }}</div>
+        <div class="stat-label">Jobs Today</div>
+    </div>
+    <div class="stat-card stat-red">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value">{{ pending_jobs }}</div>
+        <div class="stat-label">Pending Jobs</div>
+    </div>
+    <div class="stat-card stat-green">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value">{{ completed_jobs }}</div>
+        <div class="stat-label">Completed</div>
+    </div>
+</div>
+
+<!-- Status Flow Visual -->
+<div class="section-card">
+    <h2 class="section-title">🔄 Workflow Status</h2>
+    <div class="workflow-bar">
+        {% set statuses = ['Received', 'Printing', 'Cutting', 'Finished', 'Delivered'] %}
+        {% set status_dict = {} %}
+        {% for sc in status_counts %}
+            {% set _ = status_dict.update({sc['status']: sc['count']}) %}
+        {% endfor %}
+        {% for s in statuses %}
+        <div class="workflow-step status-{{ s|lower|replace(' ','') }}">
+            <div class="wf-count">{{ status_dict.get(s, 0) }}</div>
+            <div class="wf-label">{{ s }}</div>
+        </div>
+        {% if not loop.last %}<div class="wf-arrow">→</div>{% endif %}
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Urgent Jobs -->
+{% if urgent %}
+<div class="section-card urgent-section">
+    <h2 class="section-title">🚨 Urgent Deadlines</h2>
+    <div class="urgent-list">
+        {% for job in urgent %}
+        <div class="urgent-item">
+            <div class="urgent-info">
+                <span class="urgent-id">#{{ job['id'] }}</span>
+                <span class="urgent-name">{{ job['customer_name'] }}</span>
+                <span class="urgent-type">{{ job['product_type'] }}</span>
+            </div>
+            <div class="urgent-right">
+                <span class="badge badge-{{ job['status']|lower|replace(' ','') }}">{{ job['status'] }}</span>
+                <span class="urgent-deadline">📅 {{ job['deadline'] }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Recent Jobs -->
+<div class="section-card">
+    <div class="section-header">
+        <h2 class="section-title">🕐 Recent Jobs</h2>
+        <a href="{{ url_for('jobs') }}" class="btn-link">View All →</a>
+    </div>
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th><th>Customer</th><th>Product</th><th>Qty</th><th>Deadline</th><th>Status</th><th>Cost</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in recent %}
+                <tr>
+                    <td><strong>#{{ job['id'] }}</strong></td>
+                    <td>{{ job['customer_name'] }}</td>
+                    <td>{{ job['product_type'] }}</td>
+                    <td>{{ job['quantity'] }}</td>
+                    <td>{{ job['deadline'] }}</td>
+                    <td><span class="badge badge-{{ job['status']|lower|replace(' ','') }}">{{ job['status'] }}</span></td>
+                    <td>₹{{ "%.0f"|format(job['total_cost']) }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" style="text-align:center;color:#999;">No jobs yet. <a href="{{ url_for('add_job') }}">Add first job →</a></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions">
+    <a href="{{ url_for('add_job') }}" class="quick-btn btn-primary">➕ Add New Job</a>
+    <a href="{{ url_for('jobs') }}" class="quick-btn btn-secondary">📋 View All Jobs</a>
+    <a href="{{ url_for('calculator') }}" class="quick-btn btn-accent">🧮 Cost Calculator</a>
+</div>
+
+{% endblock %}

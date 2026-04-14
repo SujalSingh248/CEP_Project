@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Edit Job #{{ job['id'] }} — Anandwan Print{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">✏️ Edit Job #{{ job['id'] }}</h1>
+    <a href="{{ url_for('jobs') }}" class="btn-back">← Back to Jobs</a>
+</div>
+
+<div class="form-container">
+    <form action="{{ url_for('edit_job', job_id=job['id']) }}" method="POST" class="job-form">
+        <div class="form-section">
+            <h3 class="form-section-title">👤 Customer Details</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="customer_name">Customer Name *</label>
+                    <input type="text" id="customer_name" name="customer_name" value="{{ job['customer_name'] }}" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="product_type">Product Type *</label>
+                    <select id="product_type" name="product_type" required class="form-input">
+                        {% for p in ['Poster','Banner','Business Card','Brochure','Flyer','Pamphlet','Calendar','Invitation Card','Label','Other'] %}
+                        <option value="{{ p }}" {% if job['product_type']==p %}selected{% endif %}>{{ p }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="quantity">Quantity *</label>
+                    <input type="number" id="quantity" name="quantity" value="{{ job['quantity'] }}" min="1" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="deadline">Deadline *</label>
+                    <input type="date" id="deadline" name="deadline" value="{{ job['deadline'] }}" required class="form-input">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="status">Current Status</label>
+                    <select id="status" name="status" class="form-input">
+                        {% for s in ['Received','Printing','Cutting','Finished','Delivered'] %}
+                        <option value="{{ s }}" {% if job['status']==s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3 class="form-section-title">💰 Cost Details</h3>
+            <div class="form-row three-col">
+                <div class="form-group">
+                    <label for="paper_cost">Paper Cost (₹)</label>
+                    <input type="number" id="paper_cost" name="paper_cost" step="0.01" value="{{ job['paper_cost'] }}" class="form-input cost-input">
+                </div>
+                <div class="form-group">
+                    <label for="ink_cost">Ink Cost (₹)</label>
+                    <input type="number" id="ink_cost" name="ink_cost" step="0.01" value="{{ job['ink_cost'] }}" class="form-input cost-input">
+                </div>
+                <div class="form-group">
+                    <label for="labor_hours">Labor Hours</label>
+                    <input type="number" id="labor_hours" name="labor_hours" step="0.5" value="{{ job['labor_hours'] }}" class="form-input cost-input">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="labor_rate">Labor Rate (₹/hr)</label>
+                    <input type="number" id="labor_rate" name="labor_rate" step="1" value="{{ job['labor_rate'] }}" class="form-input cost-input">
+                </div>
+                <div class="form-group">
+                    <label>Estimated Cost</label>
+                    <div class="cost-preview" id="costPreview">₹ {{ "%.2f"|format(job['total_cost']) }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3 class="form-section-title">📝 Notes</h3>
+            <div class="form-group">
+                <textarea id="notes" name="notes" rows="3" class="form-input">{{ job['notes'] }}</textarea>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-submit">💾 Save Changes</button>
+            <a href="{{ url_for('jobs') }}" class="btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function updateCost() {
+    const paper = parseFloat(document.getElementById('paper_cost').value) || 0;
+    const ink = parseFloat(document.getElementById('ink_cost').value) || 0;
+    const hours = parseFloat(document.getElementById('labor_hours').value) || 0;
+    const rate = parseFloat(document.getElementById('labor_rate').value) || 50;
+    const total = paper + ink + (hours * rate);
+    document.getElementById('costPreview').textContent = '₹ ' + total.toFixed(2);
+}
+document.querySelectorAll('.cost-input').forEach(el => el.addEventListener('input', updateCost));
+</script>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}All Jobs — Anandwan Print{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">📋 All Jobs</h1>
+    <a href="{{ url_for('add_job') }}" class="btn-primary-sm">➕ New Job</a>
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="filter-bar">
+    <form method="GET" action="{{ url_for('jobs') }}" class="filter-form">
+        <input type="text" name="search" placeholder="🔍 Search by customer..." value="{{ search }}" class="filter-input">
+        <select name="status" class="filter-select">
+            <option value="">All Status</option>
+            {% for s in ['Received','Printing','Cutting','Finished','Delivered'] %}
+            <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+        <select name="sort" class="filter-select">
+            <option value="deadline" {% if sort=='deadline' %}selected{% endif %}>Sort: Deadline</option>
+            <option value="created" {% if sort=='created' %}selected{% endif %}>Sort: Newest</option>
+            <option value="customer" {% if sort=='customer' %}selected{% endif %}>Sort: Customer</option>
+            <option value="status" {% if sort=='status' %}selected{% endif %}>Sort: Status</option>
+        </select>
+        <button type="submit" class="btn-filter">Apply</button>
+        <a href="{{ url_for('jobs') }}" class="btn-clear">Clear</a>
+    </form>
+</div>
+
+<!-- Jobs Count -->
+<div class="results-info">
+    Showing <strong>{{ jobs|length }}</strong> job(s)
+    {% if status_filter %} with status <strong>{{ status_filter }}</strong>{% endif %}
+    {% if search %} matching "<strong>{{ search }}</strong>"{% endif %}
+</div>
+
+<!-- Status Legend -->
+<div class="status-legend">
+    <span class="legend-item"><span class="dot dot-received"></span>Received</span>
+    <span class="legend-item"><span class="dot dot-printing"></span>Printing</span>
+    <span class="legend-item"><span class="dot dot-cutting"></span>Cutting</span>
+    <span class="legend-item"><span class="dot dot-finished"></span>Finished</span>
+    <span class="legend-item"><span class="dot dot-delivered"></span>Delivered</span>
+</div>
+
+<!-- Jobs Table -->
+<div class="table-wrapper">
+    <table class="data-table jobs-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Deadline</th>
+                <th>Status</th>
+                <th>Total Cost</th>
+                <th>Update Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for job in jobs %}
+            <tr class="job-row {% if job['deadline'] <= today|string and job['status'] not in ['Finished','Delivered'] %}row-urgent{% endif %}">
+                <td><strong>#{{ job['id'] }}</strong></td>
+                <td class="customer-cell">{{ job['customer_name'] }}</td>
+                <td>{{ job['product_type'] }}</td>
+                <td>{{ job['quantity'] }}</td>
+                <td class="deadline-cell">
+                    {{ job['deadline'] }}
+                    {% if job['deadline'] <= today|string and job['status'] not in ['Finished','Delivered'] %}
+                    <span class="overdue-tag">URGENT</span>
+                    {% endif %}
+                </td>
+                <td><span class="badge badge-{{ job['status']|lower|replace(' ','') }}">{{ job['status'] }}</span></td>
+                <td class="cost-cell">₹{{ "%.0f"|format(job['total_cost']) }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('update_status', job_id=job['id']) }}" class="status-form">
+                        <select name="status" class="status-select status-{{ job['status']|lower|replace(' ','') }}">
+                            {% for s in ['Received','Printing','Cutting','Finished','Delivered'] %}
+                            <option value="{{ s }}" {% if job['status']==s %}selected{% endif %}>{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn-update">✓</button>
+                    </form>
+                </td>
+                <td class="actions-cell">
+                    <a href="{{ url_for('edit_job', job_id=job['id']) }}" class="btn-edit" title="Edit">✏️</a>
+                    <form method="POST" action="{{ url_for('delete_job', job_id=job['id']) }}" style="display:inline;" onsubmit="return confirm('Delete job #{{ job['id'] }} for {{ job['customer_name'] }}?')">
+                        <button type="submit" class="btn-delete" title="Delete">🗑️</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="9" class="empty-state">
+                    <div>📭 No jobs found</div>
+                    <a href="{{ url_for('add_job') }}" class="btn-primary-sm" style="margin-top:10px;display:inline-block;">Add First Job</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+const today = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}

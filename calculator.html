@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Cost Calculator — Anandwan Print{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">🧮 Cost Calculator</h1>
+</div>
+
+<div class="calculator-layout">
+    <div class="calc-card">
+        <h3 class="form-section-title">📥 Enter Details</h3>
+        
+        <div class="calc-group">
+            <label class="calc-label">📄 Paper Cost (₹)</label>
+            <input type="number" id="c_paper" step="1" min="0" value="0" class="calc-input" oninput="calculate()">
+        </div>
+        <div class="calc-group">
+            <label class="calc-label">🖊️ Ink Cost (₹)</label>
+            <input type="number" id="c_ink" step="1" min="0" value="0" class="calc-input" oninput="calculate()">
+        </div>
+        <div class="calc-group">
+            <label class="calc-label">⏱️ Labor Hours</label>
+            <input type="number" id="c_hours" step="0.5" min="0" value="0" class="calc-input" oninput="calculate()">
+        </div>
+        <div class="calc-group">
+            <label class="calc-label">💵 Labor Rate (₹/hour)</label>
+            <input type="number" id="c_rate" step="1" min="0" value="50" class="calc-input" oninput="calculate()">
+        </div>
+        <div class="calc-group">
+            <label class="calc-label">📈 Profit Margin (%)</label>
+            <input type="range" id="c_margin" min="5" max="100" value="30" class="range-input" oninput="updateMarginLabel(); calculate()">
+            <span id="marginLabel" class="range-label">30%</span>
+        </div>
+    </div>
+
+    <div class="calc-results">
+        <h3 class="form-section-title">📤 Results</h3>
+        
+        <div class="result-breakdown">
+            <div class="breakdown-row">
+                <span>📄 Paper Cost</span>
+                <span id="r_paper">₹ 0</span>
+            </div>
+            <div class="breakdown-row">
+                <span>🖊️ Ink Cost</span>
+                <span id="r_ink">₹ 0</span>
+            </div>
+            <div class="breakdown-row">
+                <span>👷 Labor Cost</span>
+                <span id="r_labor">₹ 0</span>
+            </div>
+            <div class="breakdown-divider"></div>
+            <div class="breakdown-row total-row">
+                <span>💰 Total Cost</span>
+                <span id="r_total" class="result-highlight">₹ 0</span>
+            </div>
+            <div class="breakdown-row profit-row">
+                <span>📈 Profit (<span id="marginPct">30</span>%)</span>
+                <span id="r_profit" class="profit-value">₹ 0</span>
+            </div>
+            <div class="breakdown-row selling-row">
+                <span>🏷️ Selling Price</span>
+                <span id="r_selling" class="selling-value">₹ 0</span>
+            </div>
+        </div>
+
+        <div class="formula-box">
+            <strong>Formula:</strong><br>
+            Total = Paper + Ink + (Hours × Rate)<br>
+            Selling = Total × (1 + Margin%)
+        </div>
+
+        <button onclick="resetCalc()" class="btn-reset">🔄 Reset</button>
+    </div>
+</div>
+
+<!-- Quick Reference -->
+<div class="section-card" style="margin-top:20px;">
+    <h3 class="section-title">📊 Quick Rate Reference</h3>
+    <div class="rate-grid">
+        <div class="rate-item">
+            <strong>A4 Paper</strong>
+            <span>₹ 0.50–1.00/sheet</span>
+        </div>
+        <div class="rate-item">
+            <strong>A3 Paper</strong>
+            <span>₹ 1.00–2.00/sheet</span>
+        </div>
+        <div class="rate-item">
+            <strong>Standard Ink</strong>
+            <span>₹ 50–100/job</span>
+        </div>
+        <div class="rate-item">
+            <strong>Color Ink</strong>
+            <span>₹ 100–300/job</span>
+        </div>
+        <div class="rate-item">
+            <strong>Labor Rate</strong>
+            <span>₹ 50–100/hr</span>
+        </div>
+        <div class="rate-item">
+            <strong>Suggested Margin</strong>
+            <span>25–40%</span>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+function calculate() {
+    const paper = parseFloat(document.getElementById('c_paper').value) || 0;
+    const ink = parseFloat(document.getElementById('c_ink').value) || 0;
+    const hours = parseFloat(document.getElementById('c_hours').value) || 0;
+    const rate = parseFloat(document.getElementById('c_rate').value) || 50;
+    const margin = parseFloat(document.getElementById('c_margin').value) || 30;
+
+    const labor = hours * rate;
+    const total = paper + ink + labor;
+    const profit = total * (margin / 100);
+    const selling = total + profit;
+
+    document.getElementById('r_paper').textContent = '₹ ' + paper.toFixed(0);
+    document.getElementById('r_ink').textContent = '₹ ' + ink.toFixed(0);
+    document.getElementById('r_labor').textContent = '₹ ' + labor.toFixed(0);
+    document.getElementById('r_total').textContent = '₹ ' + total.toFixed(2);
+    document.getElementById('r_profit').textContent = '₹ ' + profit.toFixed(2);
+    document.getElementById('r_selling').textContent = '₹ ' + selling.toFixed(2);
+    document.getElementById('marginPct').textContent = margin;
+}
+
+function updateMarginLabel() {
+    document.getElementById('marginLabel').textContent = document.getElementById('c_margin').value + '%';
+}
+
+function resetCalc() {
+    ['c_paper','c_ink','c_hours'].forEach(id => document.getElementById(id).value = 0);
+    document.getElementById('c_rate').value = 50;
+    document.getElementById('c_margin').value = 30;
+    updateMarginLabel();
+    calculate();
+}
+</script>
+{% endblock %}
